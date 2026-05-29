@@ -100,26 +100,26 @@ const SoundSynthesizer = {
     }
   },
 
-  play(type) {
+  play(type, volume = 0.8) {
     this.lazyInit();
     if (this.isPlaying) this.stop();
     this.isPlaying = true;
     
     switch (type) {
       case 'chime':
-        this.playChimePattern();
+        this.playChimePattern(volume);
         break;
       case 'cosmic':
-        this.playCosmicPattern();
+        this.playCosmicPattern(volume);
         break;
       case 'classic':
-        this.playClassicPattern();
+        this.playClassicPattern(volume);
         break;
       case 'gentle':
-        this.playGentlePattern();
+        this.playGentlePattern(volume);
         break;
       default:
-        this.playChimePattern();
+        this.playChimePattern(volume);
     }
   },
 
@@ -136,7 +136,7 @@ const SoundSynthesizer = {
   },
 
   // Sound Pattern 1: 맑은 아침 차임 (Chime)
-  playChimePattern() {
+  playChimePattern(volume) {
     const triggerChime = () => {
       if (!this.isPlaying) return;
       const now = this.audioCtx.currentTime;
@@ -150,7 +150,7 @@ const SoundSynthesizer = {
         osc.frequency.setValueAtTime(freq, now + index * 0.15);
         
         gainNode.gain.setValueAtTime(0, now + index * 0.15);
-        gainNode.gain.linearRampToValueAtTime(0.2, now + index * 0.15 + 0.05);
+        gainNode.gain.linearRampToValueAtTime(0.2 * volume, now + index * 0.15 + 0.05);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + 1.8);
         
         osc.connect(gainNode);
@@ -167,7 +167,7 @@ const SoundSynthesizer = {
   },
 
   // Sound Pattern 2: 우주 신호음 (Cosmic Synth)
-  playCosmicPattern() {
+  playCosmicPattern(volume) {
     const triggerCosmic = () => {
       if (!this.isPlaying) return;
       const now = this.audioCtx.currentTime;
@@ -187,7 +187,7 @@ const SoundSynthesizer = {
       osc2.frequency.linearRampToValueAtTime(435, now + 1.2);
       
       gainNode.gain.setValueAtTime(0, now);
-      gainNode.gain.linearRampToValueAtTime(0.3, now + 0.1);
+      gainNode.gain.linearRampToValueAtTime(0.3 * volume, now + 0.1);
       gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
       
       osc1.connect(gainNode);
@@ -207,7 +207,7 @@ const SoundSynthesizer = {
   },
 
   // Sound Pattern 3: 클래식 전자음 (Retro Digital)
-  playClassicPattern() {
+  playClassicPattern(volume) {
     const triggerClassic = () => {
       if (!this.isPlaying) return;
       const now = this.audioCtx.currentTime;
@@ -221,8 +221,8 @@ const SoundSynthesizer = {
         osc.frequency.setValueAtTime(2500, now + i * 0.25);
         
         gainNode.gain.setValueAtTime(0, now + i * 0.25);
-        gainNode.gain.linearRampToValueAtTime(0.15, now + i * 0.25 + 0.02);
-        gainNode.gain.setValueAtTime(0.15, now + i * 0.25 + 0.12);
+        gainNode.gain.linearRampToValueAtTime(0.15 * volume, now + i * 0.25 + 0.02);
+        gainNode.gain.setValueAtTime(0.15 * volume, now + i * 0.25 + 0.12);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + i * 0.25 + 0.15);
         
         osc.connect(gainNode);
@@ -239,7 +239,7 @@ const SoundSynthesizer = {
   },
 
   // Sound Pattern 4: 포근한 앰비언트 (Gentle Bells)
-  playGentlePattern() {
+  playGentlePattern(volume) {
     const triggerGentle = () => {
       if (!this.isPlaying) return;
       const now = this.audioCtx.currentTime;
@@ -253,7 +253,7 @@ const SoundSynthesizer = {
         osc.frequency.setValueAtTime(freq, now + index * 0.3);
         
         gainNode.gain.setValueAtTime(0, now + index * 0.3);
-        gainNode.gain.linearRampToValueAtTime(0.25, now + index * 0.3 + 0.1);
+        gainNode.gain.linearRampToValueAtTime(0.25 * volume, now + index * 0.3 + 0.1);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + index * 0.3 + 2.0);
         
         osc.connect(gainNode);
@@ -351,6 +351,13 @@ const AlarmManager = {
     this.btnAddAlarm.addEventListener('click', () => this.openAddModal());
     this.form.addEventListener('submit', (e) => this.saveAlarm(e));
     
+    // Volume slider display updater
+    const volInput = document.getElementById('alarm-volume');
+    const volVal = document.getElementById('alarm-volume-val');
+    volInput.addEventListener('input', (e) => {
+      volVal.textContent = e.target.value + '%';
+    });
+    
     // Day Buttons inside modal
     const dayButtons = this.form.querySelectorAll('.day-btn');
     dayButtons.forEach(btn => {
@@ -414,6 +421,11 @@ const AlarmManager = {
     document.getElementById('alarm-hour').value = now.getHours();
     document.getElementById('alarm-minute').value = now.getMinutes();
     
+    // Reset volume slider & snooze duration
+    document.getElementById('alarm-volume').value = 80;
+    document.getElementById('alarm-volume-val').textContent = '80%';
+    document.getElementById('alarm-snooze-duration').value = 5;
+    
     this.modal.classList.add('active');
   },
   
@@ -424,6 +436,12 @@ const AlarmManager = {
     document.getElementById('alarm-minute').value = alarm.minute;
     document.getElementById('alarm-label').value = alarm.label;
     document.getElementById('alarm-sound').value = alarm.sound || 'chime';
+    
+    // Map volume and snooze
+    const vol = alarm.volume !== undefined ? alarm.volume : 0.8;
+    document.getElementById('alarm-volume').value = vol * 100;
+    document.getElementById('alarm-volume-val').textContent = Math.round(vol * 100) + '%';
+    document.getElementById('alarm-snooze-duration').value = alarm.snoozeDuration !== undefined ? alarm.snoozeDuration : 5;
     
     // Set active days
     const dayButtons = this.form.querySelectorAll('.day-btn');
@@ -451,6 +469,8 @@ const AlarmManager = {
     const minute = parseInt(document.getElementById('alarm-minute').value);
     const label = document.getElementById('alarm-label').value.trim() || '알람';
     const sound = document.getElementById('alarm-sound').value;
+    const volume = parseFloat(document.getElementById('alarm-volume').value) / 100;
+    const snoozeDuration = parseInt(document.getElementById('alarm-snooze-duration').value);
     
     // Gather repeat days
     const repeatDays = [];
@@ -462,7 +482,7 @@ const AlarmManager = {
       // Edit existing
       const index = this.alarms.findIndex(a => a.id === id);
       if (index !== -1) {
-        this.alarms[index] = { ...this.alarms[index], hour, minute, label, repeatDays, sound };
+        this.alarms[index] = { ...this.alarms[index], hour, minute, label, repeatDays, sound, volume, snoozeDuration };
       }
     } else {
       // Create new
@@ -473,6 +493,8 @@ const AlarmManager = {
         label,
         repeatDays,
         sound,
+        volume,
+        snoozeDuration,
         active: true
       };
       this.alarms.push(newAlarm);
@@ -535,13 +557,18 @@ const AlarmManager = {
         repeatText = alarm.repeatDays.map(d => dayNames[d]).join(', ') + '요일 반복';
       }
       
+      // Volume & Snooze Info Text
+      const volText = Math.round((alarm.volume !== undefined ? alarm.volume : 0.8) * 100) + '%';
+      const snoozeText = (alarm.snoozeDuration !== undefined ? alarm.snoozeDuration : 5) + '분 스눕';
+      const metaText = `음량 ${volText} · ${snoozeText}`;
+      
       card.innerHTML = `
         <div class="alarm-info">
           <div class="alarm-time-wrapper">
             <span class="alarm-ampm">${ampm}</span>
             <span class="alarm-time">${displayHour}:${displayMin}</span>
           </div>
-          <div class="alarm-label">${alarm.label}</div>
+          <div class="alarm-label">${alarm.label} <span style="font-size: 11px; color: var(--text-muted); margin-left: 8px;">(${metaText})</span></div>
           <div class="alarm-repeat">${repeatText}</div>
         </div>
         <div class="alarm-controls">
@@ -630,8 +657,8 @@ const AlarmManager = {
     // Activate overlay screen
     overlay.classList.add('active');
     
-    // Play custom synthesized sound
-    SoundSynthesizer.play(alarm.sound || 'chime');
+    // Play custom synthesized sound with specific alarm volume
+    SoundSynthesizer.play(alarm.sound || 'chime', alarm.volume !== undefined ? alarm.volume : 0.8);
     
     // Standard desktop browser notifications
     if (Notification.permission === 'granted') {
@@ -672,8 +699,8 @@ const AlarmManager = {
     // Turn off overlay
     document.getElementById('alarm-trigger-screen').classList.remove('active');
     
-    // Add to snooze queue (triggered in 5 minutes)
-    const snoozeMinutes = 5; 
+    // Add to snooze queue (triggered dynamically based on settings)
+    const snoozeMinutes = this.activeTriggeredAlarm.snoozeDuration || 5; 
     const triggerTimeMs = Date.now() + snoozeMinutes * 60 * 1000;
     
     // Remove if there's already a snooze for this alarm
@@ -685,7 +712,7 @@ const AlarmManager = {
     });
     
     // Notify user
-    alert(`${this.activeTriggeredAlarm.label} 알람이 5분 동안 일시 중지되었습니다.`);
+    alert(`'${this.activeTriggeredAlarm.label}' 알람이 ${snoozeMinutes}분 동안 일시 중지되었습니다.`);
     
     this.activeTriggeredAlarm = null;
   }

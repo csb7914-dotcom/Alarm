@@ -241,6 +241,23 @@
               <option value="gentle">포근한 앰비언트 (Gentle Bells)</option>
             </select>
           </div>
+
+          <!-- Volume Control -->
+          <div class="input-group slider-group">
+            <label for="alarm-volume">알람 볼륨 (<span id="alarm-volume-val">80%</span>)</label>
+            <input type="range" id="alarm-volume" min="10" max="100" value="80" class="volume-slider">
+          </div>
+
+          <!-- Snooze Time Selection -->
+          <div class="input-group select-group">
+            <label for="alarm-snooze-duration">스눕(Snooze) 간격</label>
+            <select id="alarm-snooze-duration">
+              <option value="5">5분</option>
+              <option value="10">10분</option>
+              <option value="15">15분</option>
+              <option value="30">30분</option>
+            </select>
+          </div>
           
           <div class="modal-actions">
             <button type="button" class="btn btn-secondary btn-cancel" data-modal="modal-alarm">취소</button>
