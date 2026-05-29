@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows Fluent Alarm & Clock</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Material Symbols -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    <!-- Acrylic Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="app-logo">
+          <span class="material-symbols-outlined logo-icon">schedule</span>
+          <span class="logo-text">시계</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="alarm">
+          <span class="material-symbols-outlined">alarm</span>
+          <span class="nav-text">알람</span>
+        </button>
+        <button class="nav-item" data-tab="worldclock">
+          <span class="material-symbols-outlined">language</span>
+          <span class="nav-text">세계 시간</span>
+        </button>
+        <button class="nav-item" data-tab="timer">
+          <span class="material-symbols-outlined">hourglass_empty</span>
+          <span class="nav-text">타이머</span>
+        </button>
+        <button class="nav-item" data-tab="stopwatch">
+          <span class="material-symbols-outlined">timer</span>
+          <span class="nav-text">스톱워치</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-btn" title="테마 변경">
+          <span class="material-symbols-outlined theme-icon">light_mode</span>
+          <span class="theme-text">라이트 모드</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Alarm Tab -->
+      <section id="tab-alarm" class="tab-panel active">
+        <header class="content-header">
+          <h1 class="page-title">알람</h1>
+          <button id="btn-add-alarm" class="btn btn-primary">
+            <span class="material-symbols-outlined">add</span>알람 추가
+          </button>
+        </header>
+        <div class="clock-display-card">
+          <div class="current-date" id="live-date">2026년 5월 29일 금요일</div>
+          <div class="current-time" id="live-time">21:00:00</div>
+        </div>
+        <div class="alarms-container" id="alarms-list">
+          <!-- Alarms will be injected here dynamically -->
+          <div class="empty-state">
+            <span class="material-symbols-outlined empty-icon">notifications_off</span>
+            <p>설정된 알람이 없습니다. 상단의 '알람 추가' 버튼을 눌러 새 알람을 만들어 보세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- World Clock Tab -->
+      <section id="tab-worldclock" class="tab-panel">
+        <header class="content-header">
+          <h1 class="page-title">세계 시간</h1>
+          <button id="btn-add-world" class="btn btn-primary">
+            <span class="material-symbols-outlined">add</span>도시 추가
+          </button>
+        </header>
+        
+        <div class="world-clock-grid">
+          <!-- Primary Location (Seoul) -->
+          <div class="world-card primary">
+            <div class="world-card-header">
+              <span class="tag">홈 (기본)</span>
+              <h3 class="city-name">서울, 대한민국</h3>
+            </div>
+            <div class="world-card-body">
+              <div class="world-time" id="home-world-time">21:00</div>
+              <div class="world-date" id="home-world-date">오후 9:00, 금요일</div>
+            </div>
+            <div class="world-card-footer">
+              <span class="timezone-offset">로컬 시간대 (GMT+9)</span>
+            </div>
+          </div>
+          
+          <!-- Additional Clocks Container -->
+          <div class="world-clocks-container" id="world-clocks-list">
+            <!-- Dynamic world clocks go here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Timer Tab -->
+      <section id="tab-timer" class="tab-panel">
+        <header class="content-header">
+          <h1 class="page-title">타이머</h1>
+          <button id="btn-add-timer" class="btn btn-primary">
+            <span class="material-symbols-outlined">add</span>타이머 추가
+          </button>
+        </header>
+
+        <div class="timer-layout">
+          <!-- Quick Presets -->
+          <div class="preset-card">
+            <h3>빠른 타이머 프리셋</h3>
+            <div class="preset-grid">
+              <button class="preset-btn" data-seconds="60">1분</button>
+              <button class="preset-btn" data-seconds="180">3분</button>
+              <button class="preset-btn" data-seconds="300">5분</button>
+              <button class="preset-btn" data-seconds="600">10분</button>
+              <button class="preset-btn" data-seconds="900">15분</button>
+              <button class="preset-btn" data-seconds="1800">30분</button>
+              <button class="preset-btn" data-seconds="3600">1시간</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Active Timers -->
+          <div class="timers-grid" id="timers-list">
+            <!-- Active timers injected here -->
+            <div class="empty-state">
+              <span class="material-symbols-outlined empty-icon">hourglass_disabled</span>
+              <p>동작 중인 타이머가 없습니다. 프리셋을 선택하거나 직접 타이머를 추가해 보세요.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stopwatch Tab -->
+      <section id="tab-stopwatch" class="tab-panel">
+        <header class="content-header">
+          <h1 class="page-title">스톱워치</h1>
+        </header>
+        
+        <div class="stopwatch-container">
+          <div class="stopwatch-display-wrapper">
+            <div class="stopwatch-time" id="stopwatch-time">00:00:00<span class="ms">.00</span></div>
+          </div>
+          
+          <div class="stopwatch-controls">
+            <button id="btn-stopwatch-lap" class="btn btn-secondary" disabled>
+              <span class="material-symbols-outlined">flag</span>랩
+            </button>
+            <button id="btn-stopwatch-start" class="btn btn-accent">
+              <span class="material-symbols-outlined">play_arrow</span>시작
+            </button>
+            <button id="btn-stopwatch-reset" class="btn btn-secondary">
+              <span class="material-symbols-outlined">replay</span>초기화
+            </button>
+          </div>
+          
+          <div class="lap-container">
+            <table class="lap-table" id="lap-table">
+              <thead>
+                <tr>
+                  <th>랩 번호</th>
+                  <th>랩 시간</th>
+                  <th>전체 시간</th>
+                </tr>
+              </thead>
+              <tbody id="lap-list">
+                <!-- Lap rows go here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add/Edit Alarm Modal -->
+  <div class="modal" id="modal-alarm">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2 id="alarm-modal-title">새 알람 추가</h2>
+        <button class="modal-close btn-icon" data-modal="modal-alarm">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="form-alarm">
+          <input type="hidden" id="alarm-id">
+          <!-- Time Picker -->
+          <div class="time-picker-row">
+            <div class="input-group">
+              <label for="alarm-hour">시</label>
+              <select id="alarm-hour">
+                <!-- 00-23 dynamically generated or hardcoded -->
+              </select>
+            </div>
+            <div class="time-separator">:</div>
+            <div class="input-group">
+              <label for="alarm-minute">분</label>
+              <select id="alarm-minute">
+                <!-- 00-59 dynamically generated or hardcoded -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Label Input -->
+          <div class="input-group text-input-group">
+            <label for="alarm-label">알람 이름</label>
+            <input type="text" id="alarm-label" placeholder="알람" value="알람">
+          </div>
+
+          <!-- Repeat Selection -->
+          <div class="input-group repeat-group">
+            <label>반복 (요일 선택)</label>
+            <div class="weekday-selector">
+              <button type="button" class="day-btn" data-day="0">일</button>
+              <button type="button" class="day-btn" data-day="1">월</button>
+              <button type="button" class="day-btn" data-day="2">화</button>
+              <button type="button" class="day-btn" data-day="3">수</button>
+              <button type="button" class="day-btn" data-day="4">목</button>
+              <button type="button" class="day-btn" data-day="5">금</button>
+              <button type="button" class="day-btn" data-day="6">토</button>
+            </div>
+          </div>
+
+          <!-- Ringtone Synthesizer Sound Selection -->
+          <div class="input-group select-group">
+            <label for="alarm-sound">알람 소리</label>
+            <select id="alarm-sound">
+              <option value="chime">맑은 아침 차임 (Chime)</option>
+              <option value="cosmic">우주 신호음 (Cosmic Synth)</option>
+              <option value="classic">클래식 전자 알람 (Retro Digital)</option>
+              <option value="gentle">포근한 앰비언트 (Gentle Bells)</option>
+            </select>
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-cancel" data-modal="modal-alarm">취소</button>
+            <button type="submit" class="btn btn-primary">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add World Clock Modal -->
+  <div class="modal" id="modal-world">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2>세계 도시 추가</h2>
+        <button class="modal-close btn-icon" data-modal="modal-world">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="form-world">
+          <div class="input-group select-group">
+            <label for="world-city-select">도시 선택</label>
+            <select id="world-city-select" required>
+              <option value="" disabled selected>도시를 선택하세요...</option>
+              <!-- Global cities dynamically populated -->
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-cancel" data-modal="modal-world">취소</button>
+            <button type="submit" class="btn btn-primary">추가</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Timer Modal -->
+  <div class="modal" id="modal-timer">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2>새 타이머 추가</h2>
+        <button class="modal-close btn-icon" data-modal="modal-timer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="form-timer">
+          <div class="time-picker-row timer-picker">
+            <div class="input-group">
+              <label for="timer-hour">시간</label>
+              <select id="timer-hour"></select>
+            </div>
+            <div class="time-separator">:</div>
+            <div class="input-group">
+              <label for="timer-minute">분</label>
+              <select id="timer-minute"></select>
+            </div>
+            <div class="time-separator">:</div>
+            <div class="input-group">
+              <label for="timer-second">초</label>
+              <select id="timer-second"></select>
+            </div>
+          </div>
+          
+          <div class="input-group text-input-group">
+            <label for="timer-label">타이머 이름</label>
+            <input type="text" id="timer-label" placeholder="타이머" value="타이머">
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-cancel" data-modal="modal-timer">취소</button>
+            <button type="submit" class="btn btn-primary">추가</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm Triggered Alert Screen Overlay -->
+  <div class="alarm-trigger-overlay" id="alarm-trigger-screen">
+    <div class="alarm-alert-card glass animate-pulse">
+      <div class="alarm-alert-icon">
+        <span class="material-symbols-outlined">alarm</span>
+      </div>
+      <h2 class="alarm-alert-title" id="trigger-label">알람 울림</h2>
+      <div class="alarm-alert-time" id="trigger-time">00:00</div>
+      
+      <div class="alarm-alert-actions">
+        <button id="btn-alarm-snooze" class="btn btn-secondary btn-lg">
+          <span class="material-symbols-outlined">snooze</span>5분 일시중지 (Snooze)
+        </button>
+        <button id="btn-alarm-dismiss" class="btn btn-accent btn-lg">
+          <span class="material-symbols-outlined">notifications_off</span>알람 끄기 (Dismiss)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
